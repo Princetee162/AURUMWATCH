@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AurumWatch — Watch, Earn & Grow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF8F5; color: #1C1917; padding-bottom: 92px; }
+    .gold-gradient { background: linear-gradient(135deg, #D4AF37 0%, #B48A1E 55%, #8C660E 100%); }
+    .gold-soft { background: linear-gradient(135deg, #FFFDF7 0%, #FDF6E2 100%); border: 1px solid #F3E3B2; }
+    .gold-text { background: linear-gradient(135deg, #B48A1E, #D4AF37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .card-shadow { box-shadow: 0 4px 20px -2px rgba(180, 138, 30, 0.08), 0 1px 4px rgba(0,0,0,0.03); }
+  </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen relative bg-[#FAF8F5] shadow-2xl border-x border-amber-100">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-amber-100 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl gold-gradient flex items-center justify-center text-white font-extrabold shadow-sm">A</div>
+      <div>
+        <span class="font-extrabold text-base tracking-tight gold-text block leading-none">AurumWatch</span>
+        <span id="headerDayBadge" class="text-[10px] font-bold text-stone-400"></span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2" id="headerRight">
+      <div class="bg-amber-50 border border-amber-200 px-3 py-1 rounded-full text-xs font-bold text-amber-900" id="headerTotalBalance">$0.00</div>
+      <button id="adminHeaderBtn" onclick="openAdminModal()" class="hidden bg-stone-900 text-amber-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg">Admin</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main id="appContent" class="p-4 space-y-4"></main>
+
+  <!-- BOTTOM NAVIGATION (HIDDEN WHEN LOGGED OUT) -->
+  <nav id="bottomNav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-amber-100 px-2 py-2 flex items-center justify-around z-40">
+    <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 text-xs font-semibold text-amber-700">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span>Home</span>
+    </button>
+    <button onclick="switchTab('watch')" data-tab="watch" class="nav-btn flex flex-col items-center gap-1 text-xs font-medium text-stone-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>Tasks</span>
+    </button>
+    <button onclick="switchTab('vip')" data-tab="vip" class="nav-btn -mt-6 flex flex-col items-center">
+      <div class="w-14 h-14 p-3 rounded-2xl gold-gradient text-white shadow-lg shadow-amber-500/30 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3l3.5 7L12 4l3.5 6L19 3l-2 14H7L5 3z"/></svg>
+      </div>
+      <span class="text-[11px] font-bold text-amber-800 mt-1">VIP</span>
+    </button>
+    <button onclick="switchTab('team')" data-tab="team" class="nav-btn flex flex-col items-center gap-1 text-xs font-medium text-stone-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span>Team</span>
+    </button>
+    <button onclick="switchTab('account')" data-tab="account" class="nav-btn flex flex-col items-center gap-1 text-xs font-medium text-stone-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      <span>Account</span>
+    </button>
+  </nav>
+
+  <!-- MODAL -->
+  <div id="modalOverlay" onclick="if(event.target===this) closeModal()" class="fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="modalBox" class="bg-white w-full max-w-md rounded-3xl p-5 max-h-[88vh] overflow-y-auto shadow-2xl border border-amber-100"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-amber-200 text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl hidden text-center max-w-[90%]"></div>
+
+  <script>
+    const SAMPLE_ADS = [
+      { title: "Luxury Gold Watch Commercial (10s)", sponsor: "Aurum Timepieces" },
+      { title: "USDT TRC20 Instant Cross-Border Pay", sponsor: "TronPay Global" },
+      { title: "Solar Energy Home Kits Promo", sponsor: "SunGrid Africa" },
+      { title: "Next-Gen Smartphone Ultra Camera", sponsor: "NovaTech" }
+    ];
+    const SURVEYS = [
+      { q: "Which product category do you enjoy discovering through short ads?", options: ["Tech & Smartphones", "Fashion & Luxury Watches", "Crypto & Fintech Apps"] },
+      { q: "How fast do you prefer receiving your Monday–Friday USDT payouts?", options: ["Instant TRC20 Auto-Pay", "Within 1 Hour", "Same Business Day"] },
+      { q: "How many friends do you plan to invite to your VIP team next week?", options: ["1–3 Friends", "4–10 Friends", "10+ Team Leaders"] }
+    ];
+
+    let appData = null;
+    let currentTab = "home";
+    let authMode = new URLSearchParams(window.location.search).get("ref") ? "register" : "login";
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("hidden"), 3200);
+    }
+
+    async function api(url, method = "GET", body = null) {
+      const token = localStorage.getItem("aurumToken");
+      const headers = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = "Bearer " + token;
+      const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : null });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    async function boot() {
+      const token = localStorage.getItem("aurumToken");
+      if (!token) return renderAuth();
+      try {
+        appData = await api("/api/me");
+        document.getElementById("bottomNav").classList.remove("hidden");
+        document.getElementById("headerTotalBalance").textContent = `$${(appData.user.cashWallet + appData.user.bonusWallet).toFixed(2)}`;
+        document.getElementById("headerDayBadge").textContent = `${appData.schedule.dayLabel} • ${appData.schedule.isWeekend ? "Survey Day" : "Ad & Payout Day"}`;
+        if (appData.user.role === "admin") document.getElementById("adminHeaderBtn").classList.remove("hidden");
+        else document.getElementById("adminHeaderBtn").classList.add("hidden");
+        render();
+      } catch {
+        localStorage.removeItem("aurumToken");
+        renderAuth();
+      }
+    }
+
+    function renderAuth() {
+      document.getElementById("bottomNav").classList.add("hidden");
+      document.getElementById("adminHeaderBtn").classList.add("hidden");
+      document.getElementById("headerTotalBalance").textContent = "Guest";
+      document.getElementById("headerDayBadge").textContent = "Sign in or Register";
+      const refPrefill = new URLSearchParams(window.location.search).get("ref") || "";
+
+      document.getElementById("appContent").innerHTML = `
+        <div class="gold-gradient rounded-3xl p-6 text-white shadow-lg text-center space-y-1">
+          <div class="w-12 h-12 rounded-2xl bg-white/20 mx-auto flex items-center justify-center text-2xl font-extrabold">A</div>
+          <h1 class="text-xl font-extrabold mt-2">AurumWatch</h1>
+          <p class="text-xs text-amber-100">Watch Ads Mon–Fri • Surveys Sat–Sun • Earn USDT</p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-amber-100 card-shadow space-y-4">
+          <div class="grid grid-cols-2 gap-2 bg-[#FAF8F5] p-1 rounded-2xl">
+            <button onclick="authMode='login'; renderAuth();" class="py-2 rounded-xl text-xs font-bold ${authMode==='login'?'gold-gradient text-white':'text-stone-500'}">Sign In</button>
+            <button onclick="authMode='register'; renderAuth();" class="py-2 rounded-xl text-xs font-bold ${authMode==='register'?'gold-gradient text-white':'text-stone-500'}">Create Account</button>
+          </div>
+
+          ${authMode === "register" ? `
+            <div class="space-y-2.5">
+              <input id="regName" type="text" placeholder="Full Name" class="w-full border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold" />
+              <input id="regPhone" type="tel" placeholder="Phone Number (e.g. +2637...)" class="w-full border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold" />
+              <input id="regPass" type="password" placeholder="Password (min 6 chars)" class="w-full border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold" />
+              <input id="regRef" type="text" value="${esc(refPrefill)}" placeholder="Referral Code (Optional)" class="w-full border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs font-mono" />
+              <button onclick="submitRegister()" class="w-full py-3 rounded-xl gold-gradient text-white text-xs font-bold shadow-md">Register & Start 2-Day Free Trial</button>
+            </div>
+          ` : `
+            <div class="space-y-2.5">
+              <input id="logPhone" type="tel" placeholder="Phone Number (e.g. +2637...)" class="w-full border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold" />
+              <input id="logPass" type="password" placeholder="Password" class="w-full border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold" />
+              <button onclick="submitLogin()" class="w-full py-3 rounded-xl gold-gradient text-white text-xs font-bold shadow-md">Sign In</button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function submitRegister() {
+      try {
+        const res = await api("/api/register", "POST", {
+          name: document.getElementById("regName").value,
+          phone: document.getElementById("regPhone").value,
+          password: document.getElementById("regPass").value,
+          refCode: document.getElementById("regRef").value
+        });
+        localStorage.setItem("aurumToken", res.token);
+        showToast("Account created! Welcome to AurumWatch.");
+        boot();
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function submitLogin() {
+      try {
+        const res = await api("/api/login", "POST", {
+          phone: document.getElementById("logPhone").value,
+          password: document.getElementById("logPass").value
+        });
+        localStorage.setItem("aurumToken", res.token);
+        showToast("Welcome back!");
+        boot();
+      } catch (e) { showToast(e.message); }
+    }
+
+    function logout() {
+      localStorage.removeItem("aurumToken");
+      appData = null;
+      renderAuth();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.classList.remove("text-stone-400");
+          btn.classList.add("text-amber-700", "font-bold");
+        } else if (btn.dataset.tab !== "vip") {
+          btn.classList.add("text-stone-400");
+          btn.classList.remove("text-amber-700", "font-bold");
+        }
+      });
+      render();
+    }
+
+    function getLevel() {
+      return appData.levels.find(l => l.id === appData.user.activeLevelId) || appData.levels[0];
+    }
+
+    function render() {
+      const c = document.getElementById("appContent");
+      if (currentTab === "home") c.innerHTML = renderHome();
+      if (currentTab === "watch") c.innerHTML = renderTasks();
+      if (currentTab === "vip") c.innerHTML = renderVIP();
+      if (currentTab === "team") c.innerHTML = renderTeam();
+      if (currentTab === "account") c.innerHTML = renderAccount();
+    }
+
+    function renderHome() {
+      const { user, settings, schedule: sched, leaderboard } = appData;
+      const level = getLevel();
+      const expired = user.internshipExpired;
+      const surveyDone = user.surveysAnsweredToday >= SURVEYS.length;
+      const surveyDisabled = !sched.surveysOpen || surveyDone || expired;
+
+      return `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl gold-gradient text-white font-bold flex items-center justify-center text-lg">${esc(user.name.charAt(0))}</div>
+            <div>
+              <p class="text-xs text-stone-400">Welcome back</p>
+              <h1 class="font-bold text-base text-stone-900">${esc(user.name)}</h1>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">${esc(level.name)}</span>
+        </div>
+
+        <div class="gold-gradient rounded-3xl p-5 text-white shadow-lg shadow-amber-600/20">
+          <p class="text-xs uppercase tracking-wider text-amber-100 font-semibold">Available Cash</p>
+          <div class="text-3xl font-extrabold mt-1">$${user.cashWallet.toFixed(2)}</div>
+          <div class="flex gap-2 mt-4">
+            <span class="bg-black/20 px-3 py-1 rounded-lg text-xs font-medium">Bonus $${user.bonusWallet.toFixed(2)}</span>
+            <span class="bg-black/20 px-3 py-1 rounded-lg text-xs font-medium">Promoter $${user.promoterSalary.toFixed(2)}</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2.5 text-center">
+          <button onclick="openDepositModal()" class="bg-white p-3 rounded-2xl border border-amber-100 card-shadow flex flex-col items-center gap-1.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">↓</div>
+            <span class="text-xs font-semibold text-stone-700">Deposit</span>
+          </button>
+          <button onclick="openWithdrawModal()" class="bg-white p-3 rounded-2xl border border-amber-100 card-shadow flex flex-col items-center gap-1.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">↑</div>
+            <span class="text-xs font-semibold text-stone-700">Withdraw</span>
+          </button>
+          <button onclick="switchTab('watch')" class="bg-white p-3 rounded-2xl border border-amber-100 card-shadow flex flex-col items-center gap-1.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">${sched.isWeekend ? "📋" : "▶"}</div>
+            <span class="text-xs font-semibold text-stone-700">${sched.isWeekend ? "Surveys" : "Videos"}</span>
+          </button>
+          <button onclick="switchTab('team')" class="bg-white p-3 rounded-2xl border border-amber-100 card-shadow flex flex-col items-center gap-1.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">★</div>
+            <span class="text-xs font-semibold text-stone-700">Rewards</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-amber-100 card-shadow grid grid-cols-3 gap-2 text-center text-[11px]">
+          <div class="p-2 rounded-xl ${sched.adsOpen ? "gold-soft border border-amber-300" : "bg-stone-50"}">
+            <p class="font-extrabold">Mon – Fri</p><p class="text-[10px] ${sched.adsOpen ? "text-emerald-700 font-bold" : "text-stone-400"}">Watch Ads</p>
+          </div>
+          <div class="p-2 rounded-xl ${sched.surveysOpen ? "gold-soft border border-amber-300" : "bg-stone-50"}">
+            <p class="font-extrabold">Sat – Sun</p><p class="text-[10px] ${sched.surveysOpen ? "text-emerald-700 font-bold" : "text-stone-400"}">Surveys Only</p>
+          </div>
+          <div class="p-2 rounded-xl bg-stone-50">
+            <p class="font-extrabold">Payouts</p><p class="text-[10px] ${sched.withdrawalsOpen ? "text-emerald-700 font-bold" : "text-amber-700 font-semibold"}">${sched.withdrawalsOpen ? "Open (Mon–Fri)" : "Closed (Wknd)"}</p>
+          </div>
+        </div>
+
+        ${level.isInternship ? `
+          <div class="p-4 rounded-2xl ${expired ? "bg-red-50 border border-red-200" : "gold-soft"} flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold uppercase ${expired ? "text-red-600" : "text-amber-700"}">${expired ? "Internship Expired" : "2-Day Free Trial Active"}</p>
+              <p class="text-xs text-stone-600 mt-0.5">${expired ? "Upgrade to Level 2 ($5) to continue earning." : "Upgrade anytime to unlock higher daily payouts."}</p>
+            </div>
+            <button onclick="switchTab('vip')" class="px-3 py-2 rounded-xl gold-gradient text-white text-xs font-bold shrink-0">Upgrade</button>
+          </div>
+        ` : ""}
+
+        <div class="${sched.surveysOpen ? "gold-soft border-amber-300" : "bg-white border-stone-200 opacity-85"} border rounded-2xl p-4 card-shadow">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase ${sched.surveysOpen ? "text-amber-800" : "text-stone-400"}">Weekend Member Survey (Sat & Sun)</span>
+            <span class="text-xs font-bold ${sched.surveysOpen ? "text-emerald-700" : "text-stone-400"}">+$${settings.weekendSurveyReward.toFixed(2)} Bonus</span>
+          </div>
+          <h3 class="font-bold text-stone-900 mt-1">Answer ${SURVEYS.length} quick questions</h3>
+          <button onclick="openSurveyModal()" ${surveyDisabled ? "disabled" : ""} class="mt-3 w-full py-2.5 rounded-xl text-xs font-bold ${surveyDisabled ? "bg-stone-200 text-stone-500" : "gold-gradient text-white"}">
+            ${expired ? "Upgrade Required" : !sched.surveysOpen ? "Opens Saturday & Sunday" : surveyDone ? "Completed ✓" : "Continue Survey"}
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-amber-100 card-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-sm">Today's Progress</h3>
+            <span class="text-xs font-bold text-amber-800">${sched.isWeekend ? `Surveys: ${user.surveysAnsweredToday}/${SURVEYS.length}` : `Videos: ${user.adsWatchedToday}/${level.adsPerDay}`}</span>
+          </div>
+          <div class="w-full bg-amber-100 h-2.5 rounded-full overflow-hidden">
+            <div class="gold-gradient h-full" style="width:${sched.isWeekend ? (user.surveysAnsweredToday / SURVEYS.length) * 100 : Math.min(100, (user.adsWatchedToday / level.adsPerDay) * 100)}%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-amber-100 card-shadow space-y-2">
+          <h3 class="font-bold text-sm">🏆 Live Top Earners</h3>
+          ${leaderboard.map((item, idx) => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl ${idx === 0 ? "gold-soft" : "bg-stone-50"}">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full ${idx < 3 ? "gold-gradient text-white" : "bg-stone-200"} text-xs font-bold flex items-center justify-center">${item.rank}</span>
+                <div><p class="text-xs font-bold">${esc(item.user)}</p><p class="text-[10px] text-stone-500">${esc(item.tier)}</p></div>
+              </div>
+              <span class="text-xs font-extrabold text-amber-800">$${item.earned.toFixed(2)}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderTasks() {
+      const { user, settings, schedule: sched } = appData;
+      const level = getLevel();
+      const remaining = Math.max(0, level.adsPerDay - user.adsWatchedToday);
+      const perAd = (level.dailyEarn / level.adsPerDay).toFixed(2);
+
+      if (user.internshipExpired) {
+        return `<div class="bg-red-50 border border-red-200 rounded-2xl p-5 text-center space-y-3">
+          <p class="text-sm font-bold text-red-800">2-Day Internship Expired</p>
+          <button onclick="switchTab('vip')" class="px-5 py-2.5 rounded-xl gold-gradient text-white text-xs font-bold">Upgrade to VIP</button>
+        </div>`;
+      }
+      if (sched.isWeekend) {
+        return `
+          <h2 class="text-lg font-extrabold">Weekend Survey Studio</h2>
+          <div class="bg-white rounded-2xl p-4 border border-amber-200 card-shadow text-xs text-stone-600">
+            Video ads rest on Saturday & Sunday and return Monday without carryover.
+          </div>
+          <div class="gold-soft rounded-2xl p-5 card-shadow space-y-3">
+            <div class="flex justify-between text-xs font-bold"><span>WEEKEND SURVEY</span><span class="text-emerald-700">+$${settings.weekendSurveyReward.toFixed(2)}</span></div>
+            <button onclick="openSurveyModal()" ${user.surveysAnsweredToday >= SURVEYS.length ? "disabled" : ""} class="w-full py-3 rounded-xl text-xs font-bold ${user.surveysAnsweredToday >= SURVEYS.length ? "bg-stone-200 text-stone-500" : "gold-gradient text-white"}">
+              ${user.surveysAnsweredToday >= SURVEYS.length ? "Completed ✓" : "Answer Weekend Survey"}
+            </button>
+          </div>`;
+      }
+      return `
+        <div class="flex items-center justify-between">
+          <div><h2 class="text-lg font-extrabold">Watch & Earn (Mon–Fri)</h2><p class="text-xs text-stone-500">${esc(level.name)} • ~$${perAd}/ad</p></div>
+          <div class="bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl text-xs font-extrabold text-amber-900">${remaining} Left</div>
+        </div>
+        ${remaining === 0 ? `<div class="gold-soft rounded-2xl p-6 text-center text-xs font-bold">All ${level.adsPerDay} ads completed today! 🎉</div>` : `
+          <div class="space-y-3">
+            ${Array.from({ length: Math.min(remaining, 6) }).map((_, i) => {
+              const ad = SAMPLE_ADS[i % SAMPLE_ADS.length];
+              return `<div class="bg-white rounded-2xl p-4 border border-amber-100 card-shadow flex items-center justify-between gap-3">
+                <div><span class="text-[10px] font-bold text-amber-700">${esc(ad.sponsor)}</span><h4 class="text-xs font-bold mt-0.5">${esc(ad.title)}</h4><p class="text-[11px] text-emerald-700 font-semibold">+$${perAd} Cash</p></div>
+                <button onclick="playAdTask(${i})" class="px-3.5 py-2 rounded-xl gold-gradient text-white text-xs font-bold">Watch</button>
+              </div>`;
+            }).join("")}
+          </div>`}`;
+    }
+
+    function playAdTask(i) {
+      const ad = SAMPLE_ADS[i % SAMPLE_ADS.length];
+      let seconds = 5;
+      openModal(`
+        <div class="text-center space-y-4 py-2">
+          <h3 class="font-bold text-base">${esc(ad.title)}</h3>
+          <div class="w-full h-36 rounded-2xl gold-gradient flex flex-col items-center justify-center text-white">
+            <div class="text-3xl font-extrabold" id="adCountdown">${seconds}s</div>
+          </div>
+          <button id="claimAdBtn" disabled class="w-full py-3 rounded-xl bg-stone-200 text-stone-500 text-xs font-bold">Wait ${seconds}s...</button>
+        </div>
+      `);
+      const timer = setInterval(() => {
+        seconds--;
+        const cd = document.getElementById("adCountdown"), btn = document.getElementById("claimAdBtn");
+        if (!cd || !btn) { clearInterval(timer); return; }
+        if (seconds > 0) { cd.textContent = `${seconds}s`; btn.textContent = `Wait ${seconds}s...`; }
+        else {
+          clearInterval(timer);
+          cd.textContent = "Ready!";
+          btn.disabled = false;
+          btn.className = "w-full py-3 rounded-xl gold-gradient text-white text-xs font-bold";
+          btn.textContent = "Claim Reward";
+          btn.onclick = async () => {
+            try {
+              const r = await api("/api/tasks/ad", "POST");
+              closeModal();
+              showToast(`+$${Number(r.reward).toFixed(2)} added to Cash Wallet!`);
+              boot();
+            } catch (e) { closeModal(); showToast(e.message); }
+          };
+        }
+      }, 1000);
+    }
+
+    function renderVIP() {
+      return `
+        <h2 class="text-lg font-extrabold">Explore VIP Tiers</h2>
+        <div class="space-y-3.5">
+          ${appData.levels.map(lvl => {
+            const isCur = appData.user.activeLevelId === lvl.id;
+            const isLower = lvl.id < appData.user.activeLevelId;
+            return `<div class="bg-white rounded-2xl p-4 border ${isCur ? "border-amber-500 ring-2 ring-amber-200" : "border-amber-100"} card-shadow">
+              <div class="flex justify-between"><span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">👑 ${esc(lvl.badge)}</span><span class="text-lg font-extrabold gold-text">$${lvl.cost.toFixed(2)}</span></div>
+              <h3 class="font-extrabold text-base mt-2">${esc(lvl.name)}</h3>
+              <p class="text-xs text-stone-500">${lvl.durationDays} days • $${lvl.dailyEarn.toFixed(2)}/day (${lvl.adsPerDay} ads)</p>
+              <div class="mt-3 text-right">
+                ${isCur ? `<span class="px-4 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">Active</span>` :
+                  isLower ? `<span class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-400 text-xs font-semibold">Included</span>` :
+                  `<button onclick="upgradeTier(${lvl.id}, ${lvl.cost})" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold">Unlock ↗</button>`}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>`;
+    }
+
+    async function upgradeTier(levelId, cost) {
+      if (appData.user.cashWallet < cost) {
+        showToast("Insufficient Cash Wallet. Deposit USDT first.");
+        return openDepositModal(cost);
+      }
+      try {
+        await api("/api/vip/upgrade", "POST", { levelId });
+        showToast("Tier upgraded!");
+        boot();
+      } catch (e) { showToast(e.message); }
+    }
+
+    function renderTeam() {
+      const refUrl = `${window.location.origin}/?ref=${encodeURIComponent(appData.user.refCode)}`;
+      return `
+        <h2 class="text-lg font-extrabold">Affiliate & Team</h2>
+        <div class="bg-white rounded-2xl p-4 border border-amber-100 card-shadow space-y-2.5">
+          <h3 class="text-xs font-bold">Your Invitation Link</h3>
+          <div class="bg-[#FAF8F5] border border-dashed border-amber-300 rounded-xl p-2.5 text-xs truncate font-mono">${esc(refUrl)}</div>
+          <button onclick="copyText('${esc(refUrl)}', 'Invitation link copied!')" class="w-full py-2.5 rounded-xl gold-gradient text-white text-xs font-bold">Copy Invitation</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="gold-soft p-3 rounded-xl"><p class="text-[10px] font-bold">L1</p><p class="text-lg font-extrabold">${appData.settings.refL1}%</p></div>
+          <div class="gold-soft p-3 rounded-xl"><p class="text-[10px] font-bold">L2</p><p class="text-lg font-extrabold">${appData.settings.refL2}%</p></div>
+          <div class="gold-soft p-3 rounded-xl"><p class="text-[10px] font-bold">L3</p><p class="text-lg font-extrabold">${appData.settings.refL3}%</p></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-amber-100 card-shadow space-y-2">
+          <h3 class="text-xs font-bold">Registered Directs (${appData.referrals.length})</h3>
+          ${appData.referrals.length === 0 ? `<p class="text-xs text-stone-400">No invited members yet.</p>` : appData.referrals.map(r => `
+            <div class="flex justify-between py-2 border-b border-stone-100 last:border-0 text-xs">
+              <div><p class="font-bold">${esc(r.name)}</p><p class="text-[10px] text-stone-400">${esc(r.phone)}</p></div>
+              <span class="font-bold ${r.deposit > 0 ? "text-emerald-700" : "text-stone-400"}">${r.deposit > 0 ? `+$${r.commission.toFixed(2)}` : "No deposit"}</span>
+            </div>`).join("")}
+        </div>`;
+    }
+
+    function renderAccount() {
+      const { user, settings, schedule: sched, transactions } = appData;
+      return `
+        <div class="bg-white rounded-2xl p-4 border border-amber-100 card-shadow flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-sm">${esc(user.name)}</h2>
+            <p class="text-xs text-stone-500">${esc(user.phone)} • VIP ${user.activeLevelId}</p>
+          </div>
+          <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-stone-100 text-xs font-bold text-stone-700">Log Out</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-amber-100 card-shadow divide-y divide-stone-100">
+          <button onclick="openDepositModal()" class="w-full p-4 flex justify-between text-left"><span class="text-xs font-bold">Deposit USDT (TRC20) • Open 24/7</span><span>↗</span></button>
+          <button onclick="openWithdrawModal()" class="w-full p-4 flex justify-between text-left"><span class="text-xs font-bold">Withdraw USDT (TRC20) • ${sched.withdrawalsOpen ? "Open" : "Mon–Fri Only"}</span><span>↗</span></button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-amber-100 card-shadow space-y-2">
+          <h3 class="text-xs font-bold">Transactions</h3>
+          ${transactions.length === 0 ? `<p class="text-xs text-stone-400">No transactions yet.</p>` : transactions.map(tx => `
+            <div class="flex justify-between py-2 border-b border-stone-100 last:border-0 text-xs">
+              <div><p class="font-bold">${esc(tx.type)}</p><p class="text-[10px] text-stone-400">${esc(tx.ref_id)} • ${esc(tx.date)}</p></div>
+              <div class="text-right"><p class="font-extrabold ${tx.amount >= 0 ? "text-emerald-700" : ""}">${tx.amount >= 0 ? "+" : ""}$${Math.abs(tx.amount).toFixed(2)}</p><span class="text-[10px] text-amber-700">${esc(tx.status)}</span></div>
+            </div>`).join("")}
+        </div>`;
+    }
+
+    function openModal(html) {
+      document.getElementById("modalBox").innerHTML = html;
+      const o = document.getElementById("modalOverlay");
+      o.classList.remove("hidden"); o.classList.add("flex");
+    }
+    function closeModal() {
+      const o = document.getElementById("modalOverlay");
+      o.classList.add("hidden"); o.classList.remove("flex");
+    }
+
+    function openDepositModal(prefill = 10) {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex justify-between items-center"><h3 class="font-extrabold text-base">Deposit USDT (TRC20)</h3><button onclick="closeModal()">✕</button></div>
+          <div class="gold-soft p-3 rounded-2xl space-y-2">
+            <div class="bg-white p-2 rounded-xl border border-amber-200 text-[11px] font-mono break-all">${esc(appData.settings.trc20Address)}</div>
+            <button onclick="copyText(appData.settings.trc20Address, 'TRC20 Address Copied!')" class="w-full py-2 rounded-xl bg-amber-900 text-amber-100 text-xs font-bold">Copy Address</button>
+          </div>
+          <input id="depAmt" type="number" value="${Number(prefill)}" placeholder="Amount USDT" class="w-full border border-amber-200 rounded-xl px-3 py-2 text-xs font-bold" />
+          <input id="depTxid" type="text" placeholder="Paste Tronscan TXID Hash..." class="w-full border border-amber-200 rounded-xl px-3 py-2 text-xs" />
+          <button onclick="submitDeposit()" class="w-full py-3 rounded-xl gold-gradient text-white text-xs font-bold">Submit Deposit for Approval</button>
+        </div>
+      `);
+    }
+
+    async function submitDeposit() {
+      try {
+        await api("/api/deposits", "POST", {
+          amount: document.getElementById("depAmt").value,
+          txid: document.getElementById("depTxid").value
+        });
+        closeModal();
+        showToast("Deposit submitted! Admin will verify TXID shortly.");
+        boot();
+      } catch (e) { showToast(e.message); }
+    }
+
+    function openWithdrawModal() {
+      if (!appData.schedule.withdrawalsOpen) {
+        return openModal(`<div class="text-center space-y-3 py-3"><h3 class="font-extrabold">Withdrawals Open Monday–Friday</h3><p class="text-xs text-stone-600">Today is ${esc(appData.schedule.dayLabel)}.</p><button onclick="closeModal()" class="w-full py-2.5 rounded-xl gold-gradient text-white text-xs font-bold">OK</button></div>`);
+      }
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex justify-between"><h3 class="font-extrabold">Withdraw USDT (TRC20)</h3><button onclick="closeModal()">✕</button></div>
+          <input id="wdAddr" type="text" value="${esc(appData.user.trc20SavedWallet)}" placeholder="Your TRC20 Address (T...)" class="w-full border border-amber-200 rounded-xl px-3 py-2 text-xs font-mono" />
+          <input id="wdAmt" type="number" placeholder="Min $${appData.settings.minWithdraw}" class="w-full border border-amber-200 rounded-xl px-3 py-2 text-xs font-bold" />
+          <button onclick="submitWithdraw()" class="w-full py-3 rounded-xl gold-gradient text-white text-xs font-bold">Request Withdrawal</button>
+        </div>
+      `);
+    }
+
+    async function submitWithdraw() {
+      try {
+        await api("/api/withdrawals", "POST", {
+          address: document.getElementById("wdAddr").value,
+          amount: document.getElementById("wdAmt").value
+        });
+        closeModal();
+        showToast("Withdrawal requested!");
+        boot();
+      } catch (e) { showToast(e.message); }
+    }
+
+    function openSurveyModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex justify-between"><h3 class="font-extrabold">Weekend Member Survey</h3><button onclick="closeModal()">✕</button></div>
+          ${SURVEYS.map((s, idx) => `
+            <div class="bg-[#FAF8F5] p-3 rounded-xl space-y-1.5">
+              <p class="text-xs font-bold">${idx+1}. ${esc(s.q)}</p>
+              ${s.options.map(o => `<label class="flex gap-2 text-xs"><input type="radio" name="sq_${idx}" value="${esc(o)}"/><span>${esc(o)}</span></label>`).join("")}
+            </div>`).join("")}
+          <button onclick="submitSurvey()" class="w-full py-3 rounded-xl gold-gradient text-white text-xs font-bold">Claim +$${appData.settings.weekendSurveyReward.toFixed(2)}</button>
+        </div>
+      `);
+    }
+
+    async function submitSurvey() {
+      for (let i = 0; i < SURVEYS.length; i++) {
+        if (!document.querySelector(`input[name="sq_${i}"]:checked`)) return showToast("Answer all 3 questions");
+      }
+      try {
+        const r = await api("/api/tasks/survey", "POST");
+        closeModal();
+        showToast(`+$${Number(r.reward).toFixed(2)} added to Bonus Wallet!`);
+        boot();
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function openAdminModal() {
+      try {
+        const adm = await api("/api/admin/overview");
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex justify-between border-b pb-2"><h3 class="font-extrabold">Admin (${adm.totalUsers} Users)</h3><button onclick="closeModal()">✕</button></div>
+            <div class="space-y-2">
+              <p class="text-xs font-extrabold">Schedule & Global Settings</p>
+              <select id="admSched" class="w-full border rounded-xl p-2 text-xs font-bold">
+                <option value="auto" ${appData.settings.scheduleOverride==="auto"?"selected":""}>Auto (Harare Calendar)</option>
+                <option value="weekday" ${appData.settings.scheduleOverride==="weekday"?"selected":""}>Force Mon–Fri</option>
+                <option value="weekend" ${appData.settings.scheduleOverride==="weekend"?"selected":""}>Force Sat–Sun</option>
+              </select>
+              <input id="admTrc20" value="${esc(appData.settings.trc20Address)}" class="w-full border rounded-xl p-2 text-[11px] font-mono" />
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <input id="admSurv" type="number" step="0.1" value="${appData.settings.weekendSurveyReward}" placeholder="Survey $" class="border rounded-lg p-1.5" />
+                <input id="admHrs" type="number" value="${appData.settings.internshipDurationHours}" placeholder="Trial Hrs" class="border rounded-lg p-1.5" />
+                <input id="admL1" type="number" value="${appData.settings.refL1}" placeholder="L1 %" class="border rounded-lg p-1.5" />
+              </div>
+              <button onclick="saveAdminSettings()" class="w-full py-2 rounded-xl gold-gradient text-white text-xs font-bold">Save Settings</button>
+            </div>
+            <div class="space-y-2">
+              <p class="text-xs font-extrabold">Pending Deposits</p>
+              ${adm.deposits.filter(d=>d.status==="Pending").map(d => `
+                <div class="border rounded-xl p-2 text-xs space-y-1">
+                  <p><strong>${esc(d.name)}</strong> (${esc(d.phone)}) — $${d.amount}</p>
+                  <p class="font-mono text-[10px] break-all">${esc(d.txid)}</p>
+                  <div class="flex gap-2">
+                    <button onclick="actDeposit(${d.id},'approve')" class="flex-1 py-1 bg-emerald-600 text-white rounded-lg font-bold">Approve</button>
+                    <button onclick="actDeposit(${d.id},'reject')" class="flex-1 py-1 bg-red-600 text-white rounded-lg font-bold">Reject</button>
+                  </div>
+                </div>`).join("") || `<p class="text-xs text-stone-400">No pending deposits</p>`}
+            </div>
+            <div class="space-y-2">
+              <p class="text-xs font-extrabold">Pending Withdrawals</p>
+              ${adm.withdrawals.filter(w=>w.status==="Pending").map(w => `
+                <div class="border rounded-xl p-2 text-xs space-y-1">
+                  <p><strong>${esc(w.name)}</strong> — $${w.amount}</p>
+                  <p class="font-mono text-[10px] break-all">${esc(w.trc20_address)}</p>
+                  <div class="flex gap-2">
+                    <button onclick="actWithdraw(${w.id},'paid')" class="flex-1 py-1 bg-emerald-600 text-white rounded-lg font-bold">Mark Paid</button>
+                    <button onclick="actWithdraw(${w.id},'reject')" class="flex-1 py-1 bg-red-600 text-white rounded-lg font-bold">Reject & Refund</button>
+                  </div>
+                </div>`).join("") || `<p class="text-xs text-stone-400">No pending withdrawals</p>`}
+            </div>
+          </div>
+        `);
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function saveAdminSettings() {
+      try {
+        await api("/api/admin/settings", "POST", {
+          scheduleOverride: document.getElementById("admSched").value,
+          trc20Address: document.getElementById("admTrc20").value,
+          weekendSurveyReward: parseFloat(document.getElementById("admSurv").value),
+          internshipDurationHours: parseInt(document.getElementById("admHrs").value, 10),
+          refL1: parseFloat(document.getElementById("admL1").value)
+        });
+        closeModal(); showToast("Settings saved!"); boot();
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function actDeposit(id, action) {
+      await api(`/api/admin/deposits/${id}`, "POST", { action });
+      showToast(`Deposit ${action}d`);
+      openAdminModal(); boot();
+    }
+
+    async function actWithdraw(id, action) {
+      await api(`/api/admin/withdrawals/${id}`, "POST", { action });
+      showToast(`Withdrawal updated`);
+      openAdminModal(); boot();
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => showToast(msg));
+      else {
+        const ta = document.createElement("textarea"); ta.value = text;
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+        showToast(msg);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
